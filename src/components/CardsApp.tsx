@@ -6,12 +6,9 @@ import Image from "next/image";
 import { sceneAssets, sceneLoops } from "@/lib/scene-assets";
 import {
   Sparkles,
-  Compass,
   Heart,
   Briefcase,
   Users,
-  Flame,
-  Globe2,
   ChevronRight,
   Loader2,
   AlertCircle,
@@ -29,26 +26,17 @@ import { setSoundPreference, useSoundPreference } from "@/lib/sound-preference";
 import { getReadingFontSize, setReadingFontSize } from "@/lib/reading-font";
 import { PersonaType, ThemeType, ReadingSessionPayload } from "@/types";
 
-const PERSONAS: { id: PersonaType; title: string; desc: string; icon: LucideIcon }[] = [
-  {
-    id: "Oráculo da Galáxia",
-    title: "Oráculo da Galáxia",
-    desc: "Uma linguagem simbólica inspirada no cosmos.",
-    icon: Globe2,
-  },
-  {
-    id: "Cigana Tradicional",
-    title: "Cigana Tradicional",
-    desc: "Uma leitura simbólica inspirada no imaginário cigano.",
-    icon: Flame,
-  },
-  {
-    id: "Linha de Umbanda",
-    title: "Linha de Umbanda",
-    desc: "Uma linguagem simbólica inspirada na Umbanda, sem atendimento mediúnico.",
-    icon: Compass,
-  },
-];
+// Só a Cigana lê as cartas. Leituras antigas de outras personagens continuam abrindo (persona salva na sessão).
+const PERSONA: PersonaType = "Cigana Tradicional";
+
+
+// Visual da mesa da Cigana (vinho e dourado).
+const LABEL = "mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#e8d6bc]";
+const STEP = "inline-flex h-6 w-6 items-center justify-center rounded-full border border-[#c9a25a]/60 font-serif text-[13px] normal-case tracking-normal text-[#e3c07d]";
+const INPUT = "w-full rounded-xl border border-[#4a2a30] bg-[#140b10] px-4 py-3.5 text-base text-[#f8eddc] placeholder-[#7d6b5b] transition-all focus:border-[#d8b46a] focus:outline-hidden focus:ring-1 focus:ring-[#d8b46a]";
+const OPTION = "min-h-12 min-w-0 rounded-xl border p-3 text-left transition-colors cursor-pointer";
+const OPTION_ON = "border-[#d8b46a] bg-[#3a1f26] text-[#f8eddc] shadow-md shadow-black/30";
+const OPTION_OFF = "border-[#4a2a30] bg-[#140b10]/70 text-[#e3d3bd] hover:border-[#7a5040]";
 
 const THEMES: { id: ThemeType; title: string; desc: string; icon: LucideIcon }[] = [
   {
@@ -87,8 +75,7 @@ export default function CardsApp() {
   const [recent, setRecent] = useState<{id:string;label:string}[]>([]);
   const [requestIdentity, setRequestIdentity] = useState<{requestId:string;requestKey:string} | null>(null);
   const inFlight = useRef(false);
-  const [selectedPersona, setSelectedPersona] =
-    useState<PersonaType>("Oráculo da Galáxia");
+  const selectedPersona = PERSONA;
   const [selectedTheme, setSelectedTheme] =
     useState<ThemeType>("Amor & Relacionamento");
   const [isLoading, setIsLoading] = useState(false);
@@ -141,10 +128,10 @@ export default function CardsApp() {
       const saved = JSON.parse(localStorage.getItem("oracle_recent") || "[]");
       if (Array.isArray(saved)) setRecent(saved.filter((item) => typeof item?.id === "string" && typeof item?.label === "string").slice(0, 20));
       const pending = JSON.parse(localStorage.getItem("oracle_pending") || "null");
-      if (typeof pending?.identity?.requestId === "string" && typeof pending?.identity?.requestKey === "string" && Object.hasOwn(SPREADS,pending.spread) && PERSONAS.some((item) => item.id === pending.persona) && THEMES.some((item) => item.id === pending.theme)) {
+      if (typeof pending?.identity?.requestId === "string" && typeof pending?.identity?.requestKey === "string" && Object.hasOwn(SPREADS,pending.spread) && pending.persona === PERSONA && THEMES.some((item) => item.id === pending.theme)) {
         setRequestIdentity(pending.identity);
         setUserName(pending.userName || ""); setQuestion(pending.question || "");
-        setSelectedPersona(pending.persona); setSelectedTheme(pending.theme);
+        setSelectedTheme(pending.theme);
         setSpread(pending.spread || "line5"); setDemoAccess(Boolean(pending.demoAccess));
         setReadingDepth(pending.readingDepth === "basic" ? "basic" : "complete");
         if (typeof pending.paymentId === "string") setPaidPaymentId(pending.paymentId);
@@ -291,200 +278,142 @@ export default function CardsApp() {
           <ReadingBoard key={sessionData.id} initialSession={sessionData} onReset={handleReset} initialNarration={initialNarration} />
         )
       ) : (
-        /* FORMULÁRIO DE ENTRADA (PASSO 1) — Expandido em 2 colunas no Desktop */
+        /* FORMULÁRIO DE ENTRADA (PASSO 1) */
         <div
           ref={(element) => {
             if (element) element.inert = isLoading;
           }}
-          className="w-full min-w-0 max-w-2xl lg:max-w-5xl xl:max-w-6xl bg-slate-900/85 border border-slate-800 rounded-3xl p-4 sm:p-8 lg:p-10 shadow-2xl backdrop-blur-md cosmic-card-glow my-4 lg:my-6"
+          className="w-full min-w-0 max-w-2xl lg:max-w-5xl my-2 lg:my-6"
         >
-          {/* Cabeçalho do App */}
-          <div className="text-center mb-6 lg:mb-8">
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-purple-900/40 border border-purple-400/30 text-purple-300 text-xs font-semibold uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              Baralho Cigano & Oráculo Universal
-            </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-100 font-serif tracking-tight">
-              Tiragem de Cartas Oraculares
-            </h1>
-            <p className="text-sm sm:text-base text-slate-400 mt-2 max-w-xl mx-auto">
-              Faça uma pergunta ou escolha um tema para explorar as cartas como reflexão simbólica.
-            </p>
-          </div>
+          <nav className="mb-4 flex items-center justify-between text-sm">
+            <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-serif text-[#f3e7d3] hover:text-[#e3c07d]">
+              <span className="text-[#e3c07d]" aria-hidden="true">✦</span> Oráculo Cósmico
+            </Link>
+            <Link href="/como-funciona" className="min-h-11 inline-flex items-center text-[#c9b49a] underline underline-offset-4 hover:text-[#f3e7d3]">
+              Como funciona
+            </Link>
+          </nav>
 
-          <form onSubmit={handleStartReading} className="w-full min-w-0 space-y-6">
-            {recent.length > 0 && (
-              <details className="rounded-2xl border border-slate-700/80 bg-slate-950/60 p-4 text-sm">
-                <summary className="cursor-pointer font-medium text-amber-200">
-                  Minhas leituras neste navegador ({recent.length})
-                </summary>
-                <p className="text-xs text-slate-400 mt-1.5">
-                  Você pode reabrir estas leituras por até 30 dias neste mesmo navegador.
+          <div className="overflow-hidden rounded-3xl border border-[#4a2a30] bg-[#1d1117]/92 shadow-2xl shadow-black/50 backdrop-blur-md">
+            {/* Apresentação da Cigana */}
+            <header className="relative isolate overflow-hidden border-b border-[#4a2a30]">
+              <Image
+                src={sceneAssets(PERSONA).scene}
+                alt=""
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 1024px"
+                className="-z-10 object-cover object-[50%_22%] opacity-75"
+              />
+              <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#1d1117] via-[#1d1117]/70 to-[#1d1117]/10" />
+              <div className="px-5 pb-6 pt-40 sm:px-8 sm:pt-56 lg:px-10">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e3c07d]">Baralho Cigano · Lenormand</p>
+                <h1 className="mt-2 font-serif text-3xl leading-tight text-[#f8eddc] sm:text-4xl lg:text-5xl">
+                  Sente-se à mesa da Cigana
+                </h1>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#d9c8b2] sm:text-base">
+                  Conte o que está no seu coração. Ela embaralha, tira as cartas e lê cada uma para a sua pergunta.
                 </p>
-                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {recent.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      disabled={isLoading}
-                      onClick={() => openSaved(item.id)}
-                      className="rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-2 text-left text-xs text-slate-200 hover:border-amber-400/50 hover:text-amber-100 transition-colors truncate cursor-pointer"
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </details>
-            )}
-
-            {requestIdentity && (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-4 text-sm text-amber-100 flex flex-wrap items-center justify-between gap-3">
-                <span>{paidPaymentId
-                  ? "Pagamento confirmado. Toque em “Concluir a mesma consulta” para abrir a sua mesa."
-                  : spread !== "line5" && !demoAccess
-                  ? "Sua consulta está guardada. Conclua o pagamento para abrir a mesa."
-                  : "Sua leitura ainda está sendo preparada. Se tentar novamente, as mesmas cartas serão usadas."}</span>
-                {!paidPaymentId && <button
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => {
-                    setRequestIdentity(null);
-                    try {
-                      localStorage.removeItem("oracle_pending");
-                    } catch {}
-                  }}
-                  className="text-xs underline disabled:opacity-40 shrink-0"
-                >
-                  Começar outra leitura
-                </button>}
               </div>
-            )}
+            </header>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-              {/* COLUNA ESQUERDA NO DESKTOP: Nome, Estilo da Leitura e Tema */}
-              <fieldset disabled={Boolean(requestIdentity)} className="min-w-0 space-y-6 disabled:opacity-70 lg:col-span-7">
-                {/* Campo 1: Primeiro Nome */}
-                <div>
-                  <label
-                    htmlFor="userName"
-                    className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2"
-                  >
-                    1. Digite seu Primeiro Nome:
-                  </label>
-                  <input
-                    id="userName"
-                    type="text"
-                    value={userName}
-                    onChange={(e) => setUserName(e.target.value)}
-                    placeholder="Ex: Mariana, Carlos, Helena..."
-                    maxLength={40}
-                    required
-                    className="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 placeholder-slate-500 focus:outline-hidden focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all font-medium text-sm"
-                  />
-                </div>
-
-                {/* Campo 2: Escolha da Persona */}
-                <fieldset className="min-w-0">
-                  <legend className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
-                    2. Escolha o estilo da leitura:
-                  </legend>
-                  <div
-                    className="flex w-full min-w-0 snap-x snap-mandatory gap-3.5 overflow-x-auto overscroll-x-contain pb-3 sm:grid sm:grid-cols-3 sm:overflow-visible"
-                    aria-label="Personagens disponíveis"
-                  >
-                    {PERSONAS.map((item) => {
-                      const Icon = item.icon;
-                      const isSelected = selectedPersona === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setSelectedPersona(item.id)}
-                          aria-pressed={isSelected}
-                          className={`w-[78%] shrink-0 snap-center overflow-hidden rounded-2xl border cursor-pointer transition-all flex flex-col text-left sm:w-auto ${
-                            isSelected
-                              ? "bg-purple-950/60 border-purple-400 shadow-lg shadow-purple-500/25 ring-1 ring-purple-400/40"
-                              : "bg-slate-950/60 border-slate-800 hover:border-slate-700 hover:bg-slate-950"
-                          }`}
-                        >
-                          <div
-                            className="relative h-72 w-full bg-slate-950 sm:h-60 lg:h-64"
-                            style={{
-                              backgroundImage: `radial-gradient(ellipse at bottom, ${sceneAssets(item.id).accent}35, transparent 70%)`,
-                            }}
-                          >
-                            <Image
-                              src={sceneAssets(item.id).portrait}
-                              alt={item.title}
-                              fill
-                              sizes="(max-width: 640px) 65vw, 240px"
-                              className="object-contain object-bottom"
-                            />
-                            {isSelected && (
-                              <span className="absolute bottom-2 left-2 rounded-full border border-amber-300/60 bg-slate-950/90 px-3 py-1 text-xs font-medium text-amber-200">
-                                Selecionada
-                              </span>
-                            )}
-                          </div>
-                          <div className="p-3.5 flex-1 flex flex-col">
-                            <div className="flex items-center gap-2 mb-1.5">
-                              <Icon className={`w-4 h-4 shrink-0 ${isSelected ? "text-amber-400" : "text-slate-400"}`} />
-                              <span className={`text-xs font-bold ${isSelected ? "text-white" : "text-slate-300"}`}>
-                                {item.title}
-                              </span>
-                            </div>
-                            <span className="text-xs sm:text-sm text-slate-400 leading-snug">{item.desc}</span>
-                          </div>
-                        </button>
-                      );
-                    })}
+            <form onSubmit={handleStartReading} className="w-full min-w-0 space-y-7 p-5 sm:p-8 lg:p-10">
+              {recent.length > 0 && (
+                <details className="rounded-2xl border border-[#4a2a30] bg-[#140b10]/70 p-4 text-sm">
+                  <summary className="cursor-pointer font-medium text-[#e3c07d]">
+                    Minhas leituras neste aparelho ({recent.length})
+                  </summary>
+                  <p className="mt-1.5 text-xs text-[#a8957f]">
+                    Você pode reabrir estas leituras por até 30 dias neste mesmo navegador.
+                  </p>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {recent.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => openSaved(item.id)}
+                        className="min-h-11 truncate rounded-xl border border-[#4a2a30] bg-[#1d1117] px-3 py-2 text-left text-xs text-[#f3e7d3] transition-colors hover:border-[#c9a25a] cursor-pointer"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
                   </div>
-                </fieldset>
+                </details>
+              )}
 
-                {/* Campo 3: Tema da Leitura */}
-                <fieldset className="min-w-0">
-                  <legend className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
-                    3. Escolha o tema:
-                  </legend>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {THEMES.map((item) => {
-                      const Icon = item.icon;
-                      const isSelected = selectedTheme === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setSelectedTheme(item.id)}
-                          aria-pressed={isSelected}
-                          className={`p-3.5 rounded-xl border cursor-pointer transition-all flex flex-col justify-between text-left ${
-                            isSelected
-                              ? "bg-indigo-950/60 border-indigo-400 shadow-md shadow-indigo-500/20"
-                              : "bg-slate-950/60 border-slate-800 hover:border-slate-700 hover:bg-slate-950"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 mb-1.5">
-                            <Icon className={`w-4 h-4 shrink-0 ${isSelected ? "text-cyan-400" : "text-slate-400"}`} />
-                            <span className={`text-xs font-bold ${isSelected ? "text-white" : "text-slate-300"}`}>
+              {requestIdentity && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#c9a25a]/40 bg-[#3a2418]/40 p-4 text-sm text-[#f3e7d3]">
+                  <span>{paidPaymentId
+                    ? "Pagamento confirmado. Toque em “Concluir a mesma consulta” para abrir a sua mesa."
+                    : spread !== "line5" && !demoAccess
+                    ? "Sua consulta está guardada. Conclua o pagamento para abrir a mesa."
+                    : "Sua leitura ainda está sendo preparada. Se tentar novamente, as mesmas cartas serão usadas."}</span>
+                  {!paidPaymentId && <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => {
+                      setRequestIdentity(null);
+                      try {
+                        localStorage.removeItem("oracle_pending");
+                      } catch {}
+                    }}
+                    className="shrink-0 text-xs underline disabled:opacity-40"
+                  >
+                    Começar outra leitura
+                  </button>}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12 lg:gap-10">
+                <fieldset disabled={Boolean(requestIdentity)} className="min-w-0 space-y-7 disabled:opacity-70 lg:col-span-7">
+                  <div>
+                    <label htmlFor="userName" className={LABEL}>
+                      <span className={STEP}>1</span> Como você se chama?
+                    </label>
+                    <input
+                      id="userName"
+                      type="text"
+                      value={userName}
+                      onChange={(e) => setUserName(e.target.value)}
+                      placeholder="Seu primeiro nome"
+                      maxLength={40}
+                      required
+                      autoComplete="given-name"
+                      className={INPUT}
+                    />
+                  </div>
+
+                  <fieldset className="min-w-0">
+                    <legend className={LABEL}>
+                      <span className={STEP}>2</span> Sobre o que você quer perguntar?
+                    </legend>
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                      {THEMES.map((item) => {
+                        const Icon = item.icon;
+                        const isSelected = selectedTheme === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setSelectedTheme(item.id)}
+                            aria-pressed={isSelected}
+                            className={`${OPTION} ${isSelected ? OPTION_ON : OPTION_OFF}`}
+                          >
+                            <span className="flex items-center gap-2 text-sm font-semibold">
+                              <Icon className={`h-4 w-4 shrink-0 ${isSelected ? "text-[#e3c07d]" : "text-[#a8957f]"}`} />
                               {item.title}
                             </span>
-                          </div>
-                          <span className="text-xs sm:text-sm text-slate-400 leading-snug">{item.desc}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-              </fieldset>
+                            <span className="mt-1 block text-xs leading-snug text-[#bba98f]">{item.desc}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
 
-              {/* COLUNA DIREITA NO DESKTOP: Pergunta, Quantidade de Cartas, Profundidade, Som e Botão */}
-              <div className="min-w-0 space-y-5 lg:col-span-5 lg:rounded-2xl lg:border lg:border-slate-800/90 lg:bg-slate-950/45 lg:p-6">
-                <fieldset disabled={Boolean(requestIdentity)} className="min-w-0 space-y-4 disabled:opacity-70">
                   <div>
-                    <label
-                      htmlFor="question"
-                      className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2"
-                    >
-                      4. Sua pergunta (opcional):
+                    <label htmlFor="question" className={LABEL}>
+                      <span className={STEP}>3</span> Sua pergunta <span className="font-normal normal-case tracking-normal text-[#a8957f]">(opcional)</span>
                     </label>
                     <textarea
                       id="question"
@@ -492,195 +421,150 @@ export default function CardsApp() {
                       onChange={(e) => setQuestion(e.target.value)}
                       maxLength={500}
                       rows={3}
-                      placeholder="O que você gostaria de refletir sobre este tema?"
-                      className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 placeholder-slate-500 focus:outline-hidden focus:border-purple-500 focus:ring-1 focus:ring-purple-500 text-sm"
+                      placeholder="Ex.: Ele ainda pensa em mim? Devo aceitar a proposta?"
+                      className={INPUT}
                     />
                   </div>
-
-                  <details className="text-xs sm:text-sm text-slate-400">
-                    <summary className="cursor-pointer text-slate-300">Preparar a leitura (opcional)</summary>
-                    <p className="mt-1.5">
-                      Se quiser, respire com calma e pense no que deseja compreender. Você pode seguir sem fazer isso; a
-                      leitura é simbólica e não promete prever acontecimentos.
-                    </p>
-                  </details>
                 </fieldset>
 
-                <fieldset className="min-w-0">
-                  <legend className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
-                    5. Escolha quantas cartas abrir:
-                  </legend>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {Object.entries(SPREADS).filter(([id]) => id in PRICES).map(([id, item]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        disabled={Boolean(requestIdentity)}
-                        aria-pressed={spread === id}
-                        onClick={() => {
-                          setSpread(id as SpreadId);
-                          setDemoAccess(false);
-                        }}
-                        className={`min-w-0 p-3 rounded-xl border text-left text-sm transition-colors cursor-pointer ${
-                          spread === id
-                            ? "border-amber-400 bg-amber-950/45 text-amber-100 font-semibold"
-                            : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600"
-                        }`}
-                      >
-                        {item.title}
-                        <span className="block text-xs font-normal text-amber-300/80 mt-0.5">{formatBRL(PRICES[id as PricedSpread])}</span>
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-
-                {spread === "box9" || spread === "grand36" ? (
-                  <fieldset disabled={Boolean(requestIdentity)} className="min-w-0 disabled:opacity-70">
-                    <legend className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-300">
-                      Profundidade da leitura:
+                <div className="min-w-0 space-y-6 lg:col-span-5 lg:rounded-2xl lg:border lg:border-[#4a2a30] lg:bg-[#140b10]/60 lg:p-6">
+                  <fieldset className="min-w-0">
+                    <legend className={LABEL}>
+                      <span className={STEP}>4</span> Quantas cartas abrir?
                     </legend>
-                    <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {Object.entries(SPREADS).filter(([id]) => id in PRICES).map(([id, item]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          disabled={Boolean(requestIdentity)}
+                          aria-pressed={spread === id}
+                          onClick={() => {
+                            setSpread(id as SpreadId);
+                            setDemoAccess(false);
+                          }}
+                          className={`${OPTION} ${spread === id ? OPTION_ON : OPTION_OFF}`}
+                        >
+                          <span className="block text-sm font-semibold">{item.title}</span>
+                          <span className="mt-0.5 block text-xs text-[#e3c07d]">
+                            {id === "line5" ? `3 grátis · completa ${formatBRL(PRICES.line5)}` : formatBRL(PRICES[id as PricedSpread])}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  {spread === "box9" || spread === "grand36" ? (
+                    <fieldset disabled={Boolean(requestIdentity)} className="min-w-0 disabled:opacity-70">
+                      <legend className={LABEL}>Profundidade da leitura</legend>
+                      <div className="grid gap-2.5 sm:grid-cols-2">
+                        <button
+                          type="button"
+                          aria-pressed={readingDepth === "basic"}
+                          onClick={() => setReadingDepth("basic")}
+                          className={`${OPTION} ${readingDepth === "basic" ? OPTION_ON : OPTION_OFF}`}
+                        >
+                          <strong className="block text-sm">Básico</strong>
+                          <span className="text-xs text-[#bba98f]">Leitura das linhas e síntese geral.</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={readingDepth === "complete"}
+                          onClick={() => setReadingDepth("complete")}
+                          className={`${OPTION} ${readingDepth === "complete" ? OPTION_ON : OPTION_OFF}`}
+                        >
+                          <strong className="block text-sm">Completo</strong>
+                          <span className="text-xs text-[#bba98f]">
+                            {spread === "box9"
+                              ? "Linhas, colunas, centro, diagonais e síntese."
+                              : "Linhas, vizinhança do tema, quatro cantos e síntese."}
+                          </span>
+                        </button>
+                      </div>
+                    </fieldset>
+                  ) : null}
+
+                  <p className="rounded-xl border border-[#c9a25a]/30 bg-[#3a2418]/35 p-3.5 text-sm leading-relaxed text-[#ead9c0]">
+                    {spread === "line5"
+                      ? `As 3 primeiras cartas são grátis. Se quiser a leitura completa, ela custa ${formatBRL(PRICES.line5)} no Pix ou cartão.`
+                      : `Esta mesa custa ${formatBRL(PRICES[spread as PricedSpread])} no Pix ou cartão. As cartas são tiradas assim que o pagamento é confirmado.`}
+                  </p>
+
+                  <fieldset className="min-w-0">
+                    <legend className={LABEL}>Quer ouvir a voz da Cigana?</legend>
+                    <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Som da consulta">
                       <button
                         type="button"
-                        aria-pressed={readingDepth === "basic"}
-                        onClick={() => setReadingDepth("basic")}
-                        className={`min-h-12 rounded-xl border p-3 text-left text-xs sm:text-sm cursor-pointer ${
-                          readingDepth === "basic"
-                            ? "border-amber-300 bg-amber-950/50 text-amber-100"
-                            : "border-slate-700 bg-slate-950 text-slate-200"
-                        }`}
+                        aria-pressed={(narrationChoice ?? soundPref) === true}
+                        onClick={() => {
+                          setNarrationChoice(true);
+                          setSoundPreference(true);
+                        }}
+                        className={`${OPTION} text-sm font-medium ${(narrationChoice ?? soundPref) === true ? OPTION_ON : OPTION_OFF}`}
                       >
-                        <strong className="block">Básico</strong>
-                        <span className="text-xs opacity-90">Leitura das linhas e síntese geral.</span>
+                        Sim, com som
                       </button>
                       <button
                         type="button"
-                        aria-pressed={readingDepth === "complete"}
-                        onClick={() => setReadingDepth("complete")}
-                        className={`min-h-12 rounded-xl border p-3 text-left text-xs sm:text-sm cursor-pointer ${
-                          readingDepth === "complete"
-                            ? "border-amber-300 bg-amber-950/50 text-amber-100"
-                            : "border-slate-700 bg-slate-950 text-slate-200"
-                        }`}
+                        aria-pressed={(narrationChoice ?? soundPref) === false}
+                        onClick={() => {
+                          setNarrationChoice(false);
+                          setSoundPreference(false);
+                        }}
+                        className={`${OPTION} text-sm font-medium ${(narrationChoice ?? soundPref) === false ? OPTION_ON : OPTION_OFF}`}
                       >
-                        <strong className="block">Completo</strong>
-                        <span className="text-xs opacity-90">
-                          {spread === "box9"
-                            ? "Linhas, colunas, centro, diagonais e síntese."
-                            : "Linhas, vizinhança do tema, quatro cantos e síntese."}
-                        </span>
+                        Só o texto
                       </button>
                     </div>
                   </fieldset>
-                ) : (
-                  <p className="text-xs sm:text-sm text-slate-300">Centro e combinações integrados à leitura da linha.</p>
-                )}
 
-                <p className="text-xs sm:text-sm text-slate-300 rounded-xl p-3.5 bg-indigo-950/40 border border-indigo-500/30">
-                  {spread === "line5"
-                    ? `As 3 primeiras cartas são grátis. A leitura completa custa ${formatBRL(PRICES.line5)} (Pix ou cartão).`
-                    : `Esta mesa custa ${formatBRL(PRICES[spread as PricedSpread])} (Pix ou cartão). As cartas são sorteadas assim que o pagamento é confirmado.`}
-                </p>
-
-                <fieldset className="min-w-0">
-                  <legend className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
-                    Gostaria de ouvir a leitura?
-                  </legend>
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="group" aria-label="Som da consulta">
-                    <button
-                      type="button"
-                      aria-pressed={(narrationChoice ?? soundPref) === true}
-                      onClick={() => {
-                        setNarrationChoice(true);
-                        setSoundPreference(true);
-                      }}
-                      className={`min-h-12 rounded-xl border px-4 py-3 text-left text-sm font-medium cursor-pointer ${
-                        (narrationChoice ?? soundPref) === true
-                          ? "border-amber-300 bg-amber-950/50 text-amber-100"
-                          : "border-slate-700 bg-slate-950 text-slate-200"
-                      }`}
-                    >
-                      Sim, ouvir a leitura
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={(narrationChoice ?? soundPref) === false}
-                      onClick={() => {
-                        setNarrationChoice(false);
-                        setSoundPreference(false);
-                      }}
-                      className={`min-h-12 rounded-xl border px-4 py-3 text-left text-sm font-medium cursor-pointer ${
-                        (narrationChoice ?? soundPref) === false
-                          ? "border-amber-300 bg-amber-950/50 text-amber-100"
-                          : "border-slate-700 bg-slate-950 text-slate-200"
-                      }`}
-                    >
-                      Seguir sem som
-                    </button>
-                  </div>
-                  <p className="mt-2 text-xs text-slate-400">
-                    Com som, a narração é preparada enquanto você abre as cartas e começa quando a parte estiver
-                    revelada.
-                  </p>
-                </fieldset>
-
-                {/* Feedback de Erro */}
-                {errorMessage && (
-                  <div className="p-3 rounded-xl bg-rose-950/80 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
-
-                {/* Botão de Ação */}
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full py-4 px-6 rounded-xl bg-linear-to-r from-purple-600 via-indigo-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white font-bold text-sm sm:text-base tracking-wide transition-all shadow-xl shadow-purple-900/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin text-white" />
-                      <span>Preparando sua consulta…</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-5 h-5 text-amber-300" />
-                      <span>
-                        {requestIdentity
-                          ? "Concluir a mesma consulta"
-                          : `Abrir minha mesa · ${SPREADS[spread].count} cartas`}
-                      </span>
-                      <ChevronRight className="w-4 h-4" />
-                    </>
+                  {errorMessage && (
+                    <div className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-950/70 p-3 text-xs text-rose-200">
+                      <AlertCircle className="h-4 w-4 shrink-0" />
+                      <span>{errorMessage}</span>
+                    </div>
                   )}
-                </button>
 
-                <p className="text-xs leading-relaxed text-slate-400">
-                  Interpretação digital simbólica baseada no Petit Lenormand (baralho cigano). Não determina seu futuro
-                  nem substitui atendimento profissional ou presencial.
-                </p>
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-linear-to-b from-[#ecd08f] to-[#c9a25a] px-6 text-base font-bold text-[#24131a] shadow-lg shadow-black/40 transition hover:brightness-105 disabled:opacity-50 cursor-pointer"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        <span>Preparando sua consulta…</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-5 w-5" />
+                        <span>
+                          {requestIdentity
+                            ? "Concluir a mesma consulta"
+                            : `Tirar ${SPREADS[spread].count} cartas`}
+                        </span>
+                        <ChevronRight className="h-4 w-4" />
+                      </>
+                    )}
+                  </button>
+
+                  <p className="text-xs leading-relaxed text-[#a8957f]">
+                    Leitura simbólica do Baralho Cigano (Petit Lenormand), escrita por inteligência artificial a partir das
+                    cartas tiradas. Não determina o futuro nem substitui orientação médica, psicológica, jurídica ou financeira.
+                  </p>
+                </div>
               </div>
-            </div>
-          </form>
-
-          {/* Rodapé sutil de segurança */}
-          <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs sm:text-sm text-slate-500">
-            <span>Sorteio de {SPREADS[spread].count} cartas</span>
-            <Link href="/como-funciona" className="underline underline-offset-4 hover:text-slate-300">
-              Como funciona
-            </Link>
+            </form>
           </div>
 
-          {/* Outros produtos */}
           <nav aria-label="Outras leituras" className="mt-4 grid grid-cols-2 gap-3">
-            <Link href="/mapa-astral" className="min-h-12 rounded-xl border border-slate-700 bg-slate-950/60 px-4 py-3 text-sm text-slate-200 hover:border-amber-300/60">
+            <Link href="/mapa-astral" className="min-h-12 rounded-2xl border border-[#4a2a30] bg-[#1d1117]/80 px-4 py-3 text-sm text-[#f3e7d3] hover:border-[#c9a25a]">
               <span className="block font-semibold">Mapa Astral</span>
-              <span className="block text-xs text-slate-400">Roda e posições grátis</span>
+              <span className="block text-xs text-[#a8957f]">Seu mapa grátis</span>
             </Link>
-            <Link href="/numerologia" className="min-h-12 rounded-xl border border-slate-700 bg-slate-950/60 px-4 py-3 text-sm text-slate-200 hover:border-amber-300/60">
+            <Link href="/numerologia" className="min-h-12 rounded-2xl border border-[#4a2a30] bg-[#1d1117]/80 px-4 py-3 text-sm text-[#f3e7d3] hover:border-[#c9a25a]">
               <span className="block font-semibold">Numerologia</span>
-              <span className="block text-xs text-slate-400">Seus números pessoais</span>
+              <span className="block text-xs text-[#a8957f]">Seus números pessoais</span>
             </Link>
           </nav>
         </div>

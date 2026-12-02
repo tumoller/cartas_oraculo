@@ -21,7 +21,8 @@ export async function POST(req: NextRequest) {
   try {
     const { userName, persona, theme, question = "", spread = "line5", readingDepth = "complete", requestId, requestKey, demoAccess = false, paymentId } = await req.json();
     if (typeof userName !== "string" || !userName.trim() || userName.trim().length > 40 || typeof question !== "string" || question.length > 500) return NextResponse.json({ error: "Informe seu primeiro nome e uma pergunta de até 500 caracteres." }, { status: 400 });
-    if (!["Oráculo da Galáxia", "Cigana Tradicional", "Linha de Umbanda"].includes(persona) || !["Amor & Relacionamento", "Trabalho & Dinheiro", "Amizades & Caminhos"].includes(theme) || !Object.hasOwn(SPREADS, spread)) return NextResponse.json({ error: "Escolha uma abordagem, tema e tiragem válidos." }, { status: 400 });
+    // Novas consultas só com a Cigana; as antigas de outras personagens seguem abrindo pelo GET.
+    if (persona !== "Cigana Tradicional" || !["Amor & Relacionamento", "Trabalho & Dinheiro", "Amizades & Caminhos"].includes(theme) || !Object.hasOwn(SPREADS, spread)) return NextResponse.json({ error: "Escolha uma abordagem, tema e tiragem válidos." }, { status: 400 });
     if (!["basic", "complete"].includes(readingDepth) || (readingDepth === "basic" && spread !== "box9" && spread !== "grand36")) return NextResponse.json({ error: "Escolha uma profundidade válida para esta tiragem." }, { status: 400 });
     if (typeof requestId !== "string" || !validReadingId(requestId) || typeof requestKey !== "string" || !validReadingId(requestKey)) return NextResponse.json({ error: "Identificação da consulta ausente. Reabra o formulário." }, { status: 400 });
     const requestHash = createHash("sha256").update(requestKey).digest("hex");

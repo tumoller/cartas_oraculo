@@ -108,7 +108,7 @@ test('profundidade básica é salva, aplicada na geração e não entrega relaç
       ],cardNotes:[],generalSynthesis:'Síntese básica'};
     }},
   });
-  const body={userName:'Teste',persona:'Oráculo da Galáxia',theme:'Amor & Relacionamento',spread:'box9',readingDepth:'basic',demoAccess:true,requestId:'55555555-5555-4555-8555-555555555555',requestKey:'66666666-6666-4666-8666-666666666666'};
+  const body={userName:'Teste',persona:'Cigana Tradicional',theme:'Amor & Relacionamento',spread:'box9',readingDepth:'basic',demoAccess:true,requestId:'55555555-5555-4555-8555-555555555555',requestKey:'66666666-6666-4666-8666-666666666666'};
   const request=()=>new NextRequest('http://localhost/api/reading/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   try {
     const response=await route.POST(request());
@@ -228,7 +228,7 @@ test('repetir mesma consulta pronta não chama IA nem sorteia outra mesa', async
   const reading={card1Reading:'um',card2Reading:'dois',card3Teaser:'três'};
   const db={readingSession:{findUnique:async()=>state,create:async({data})=>(state={...data,createdAt:new Date()}),update:async({data})=>(state={...state,...data})}};
   const route=load('src/app/api/reading/start/route.ts',{'@/lib/paid-part': {paidPartReady:()=>true,startPaidPart:()=>{},waitPaidPart:async()=>null},'@/lib/prisma':{prisma:db},'@/lib/draw':{drawDistinctCards:()=>{draws++;return cards.slice(0,5)}},'@/lib/gemini':{generateFreeReading:async()=>{generations++;return reading}}});
-  const body={userName:'Teste',persona:'Oráculo da Galáxia',theme:'Amor & Relacionamento',requestId:'11111111-1111-4111-8111-111111111111',requestKey:'22222222-2222-4222-8222-222222222222'};
+  const body={userName:'Teste',persona:'Cigana Tradicional',theme:'Amor & Relacionamento',requestId:'11111111-1111-4111-8111-111111111111',requestKey:'22222222-2222-4222-8222-222222222222'};
   const request=()=>new NextRequest('http://localhost:3000/api/reading/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   const first=await route.POST(request()); const firstData=await first.json();
   const repeat=await route.POST(request()); const repeatData=await repeat.json();

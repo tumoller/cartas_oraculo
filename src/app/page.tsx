@@ -1,20 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import ChartWheel from "@/components/ChartWheel";
+import SiteFooter from "@/components/SiteFooter";
 import { natalChart } from "@/lib/natal";
 import { formatBRL, PRICES } from "@/lib/pricing";
+import { whatsappLink } from "@/lib/contact";
 import s from "./Home.module.css";
 
 const STEPS = [
-  "Escolha a leitura e informe os seus dados.",
-  "Veja uma parte da leitura na hora, sem pagar.",
-  "Abra a leitura completa com Pix ou cartão, em uma página segura.",
+  { title: "Conte o que te preocupa", text: "Seu nome, o tema e, se quiser, a sua pergunta." },
+  { title: "A Cigana tira as cartas", text: "Você revela as cartas uma a uma e lê o que elas dizem, sem pagar nada." },
+  { title: "Abra a leitura completa", text: `Se quiser ir até o fim, a leitura completa sai por ${formatBRL(PRICES.line5)} no Pix ou cartão.` },
 ];
 
-const TRUST = [
-  "Cálculo astronômico com efemérides: zodíaco tropical e casas Placidus.",
-  "Pagamento seguro pela InfinitePay, com Pix ou cartão.",
-  "Seus dados não são vendidos nem compartilhados para publicidade.",
+const CARDS = [
+  { src: "/cards/cigano/card-24.jpg", name: "O Coração" },
+  { src: "/cards/cigano/card-22.jpg", name: "Os Caminhos" },
+  { src: "/cards/cigano/card-25.jpg", name: "O Anel" },
 ];
 
 export default function Home() {
@@ -23,26 +25,87 @@ export default function Home() {
     time: { hour: 12, minute: 0 },
     place: { lat: -23.5329, lon: -46.6395, timeZone: "America/Sao_Paulo" },
   });
+  const wa = whatsappLink();
 
   return (
     <main className={`ed ${s.page}`}>
-      <div className={s.wrap}>
-        <header className={s.header}>
-          <span className={s.mark} aria-hidden="true">✦{"︎"}</span>
-          <span className={s.wordmark}>Oráculo Cósmico</span>
-        </header>
+      {/* Abertura: a mesa da Cigana */}
+      <section className={s.hero} aria-labelledby="hero-title">
+        <Image src="/scenes/cigana-mesa-base-v1.webp" alt="" fill priority sizes="100vw" className={s.heroImg} />
+        <div className={s.heroShade} />
+        <div className={s.heroInner}>
+          <header className={s.header}>
+            <span className={s.mark} aria-hidden="true">✦{"︎"}</span>
+            <span className={s.wordmark}>Oráculo Cósmico</span>
+            <Link href="/sobre" className={s.headerLink}>Quem somos</Link>
+          </header>
+          <div className={s.heroText}>
+            <p className={s.eyebrow}>Baralho Cigano · Lenormand</p>
+            <h1 id="hero-title" className={s.h1}>A Cigana tira as cartas para a sua pergunta</h1>
+            <p className={s.lead}>Amor, trabalho ou caminhos: as três primeiras cartas são grátis, na hora, no seu celular.</p>
+            <div className={s.heroActions}>
+              <Link href="/baralho-cigano" className={s.primary}>Tirar as cartas grátis</Link>
+              <a href="#leituras" className={s.ghost}>Ver todas as leituras</a>
+            </div>
+          </div>
+        </div>
+      </section>
 
-        <section className={s.hero} aria-labelledby="hero-title">
-          <p className={s.eyebrow}>Autoconhecimento com método</p>
-          <h1 id="hero-title" className={s.h1}>O que o céu, os números e as cartas dizem sobre você</h1>
-          <p className={s.lead}>
-            Escolha por onde começar. O seu mapa astral é grátis, e as outras leituras mostram uma parte antes de você decidir.
-          </p>
-          <Link href="/mapa-astral" className={s.primary}>Calcular meu mapa grátis</Link>
+      <div className={s.wrap}>
+        {/* Cartas em destaque */}
+        <section className={s.deck} aria-labelledby="deck-title">
+          <div className={s.deckText}>
+            <h2 id="deck-title" className={s.h2}>36 cartas, uma leitura só sua</h2>
+            <p className={s.body}>
+              O Baralho Cigano fala por combinações: o Coração ao lado dos Caminhos não diz o mesmo que o Coração ao lado do
+              Anel. Cada leitura junta as cartas que saíram para você com a pergunta que você fez.
+            </p>
+          </div>
+          <ul className={s.fan} aria-label="Exemplos de cartas">
+            {CARDS.map((card) => (
+              <li key={card.src} className={s.fanItem}>
+                <Image src={card.src} alt={card.name} width={768} height={1376} sizes="(max-width: 900px) 30vw, 180px" className={s.fanImg} />
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <section className={s.products} aria-labelledby="products-title">
-          <h2 id="products-title" className={s.h2}>Escolha a sua leitura</h2>
+        {/* Como funciona */}
+        <section className={s.how} aria-labelledby="how-title">
+          <h2 id="how-title" className={s.h2}>Como funciona</h2>
+          <ol className={s.steps}>
+            {STEPS.map((step, i) => (
+              <li key={step.title} className={s.step}>
+                <span className={s.stepNum} aria-hidden="true">{i + 1}</span>
+                <div>
+                  <h3 className={s.stepTitle}>{step.title}</h3>
+                  <p className={s.stepText}>{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <Link href="/baralho-cigano" className={s.primaryDark}>Começar minha leitura</Link>
+        </section>
+
+        {/* Atendimento humano */}
+        {wa && (
+          <section className={s.human} aria-labelledby="human-title">
+            <p className={s.eyebrowGold}>Atendimento com uma cartomante</p>
+            <h2 id="human-title" className={s.h2Light}>Prefere conversar com uma pessoa?</h2>
+            <p className={s.humanText}>
+              As leituras do site são escritas por inteligência artificial. Se você quiser uma leitura feita por uma
+              cartomante de verdade, fale com a gente pelo WhatsApp e veja a disponibilidade.
+            </p>
+            <div className={s.humanActions}>
+              <a href={wa} target="_blank" rel="noopener noreferrer" className={s.whats}>Chamar no WhatsApp</a>
+              <Link href="/sobre" className={s.ghostLight}>Quem atende</Link>
+            </div>
+          </section>
+        )}
+
+        {/* Outras leituras */}
+        <section id="leituras" className={s.products} aria-labelledby="products-title">
+          <h2 id="products-title" className={s.h2}>Outras leituras</h2>
           <div className={s.grid}>
             <article className={s.card}>
               <div className={s.art}>
@@ -70,50 +133,10 @@ export default function Home() {
               <p className={s.price}>Prévia grátis · leitura completa {formatBRL(PRICES.numerologia)}</p>
               <Link href="/numerologia" className={s.cta}>Descobrir meus números</Link>
             </article>
-
-            <article className={`${s.card} ${s.dark}`}>
-              <div className={s.art}>
-                <div className={s.fan} aria-hidden="true">
-                  <Image className={`${s.fcard} ${s.f1}`} src="/cards/cigano/card-1.jpg" alt="" width={768} height={1376} />
-                  <Image className={`${s.fcard} ${s.f3}`} src="/cards/cigano/card-24.jpg" alt="" width={768} height={1376} />
-                  <Image className={`${s.fcard} ${s.f2}`} src="/cards/cigano/card-10.jpg" alt="" width={768} height={1376} />
-                </div>
-              </div>
-              <h3 className={s.h3}>Baralho Cigano</h3>
-              <p className={s.desc}>Faça a sua pergunta e tire as cartas do Baralho Cigano Lenormand, com a leitura feita para a sua pergunta.</p>
-              <p className={s.price}>A partir de {formatBRL(PRICES.line5)}</p>
-              <Link href="/baralho-cigano" className={`${s.cta} ${s.ctaGold}`}>Tirar as cartas</Link>
-            </article>
           </div>
         </section>
 
-        <section className={s.how} aria-labelledby="how-title">
-          <h2 id="how-title" className={s.h2}>Como funciona</h2>
-          <ol className={s.steps}>
-            {STEPS.map((t, i) => (
-              <li key={t} className={s.step}>
-                <span className={s.stepNum} aria-hidden="true">{i + 1}</span>
-                <span>{t}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className={s.trust} aria-label="Confiança e segurança">
-          <ul className={s.trustList}>
-            {TRUST.map((t) => (
-              <li key={t} className={s.trustItem}>
-                <span className={s.glyph} aria-hidden="true">✦{"︎"}</span>
-                <span>{t}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <footer className={s.footer}>
-          <p>© Oráculo Cósmico</p>
-          <p>Leituras para autoconhecimento. Não substituem orientação médica, psicológica, jurídica ou financeira.</p>
-        </footer>
+        <SiteFooter />
       </div>
     </main>
   );

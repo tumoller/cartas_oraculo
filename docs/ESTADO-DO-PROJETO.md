@@ -22,6 +22,9 @@ Base: código local com alterações sobre `3a5ff09`; deploy Railway consultado 
 | Live | Token efêmero contextualizado, uma reserva de teste por leitura e interface de três minutos | Cronômetro cliente não garante teto financeiro no servidor |
 | Fonte e dependências | Importação Git privada registrada; commits posteriores de atualização de framework presentes localmente | Remoto, segurança atual das versões e deploy não revalidados |
 
+## Prévia local — 02/12/2026
+
+- A prévia r1 (`conteudo/2026-12-02-primeiro-lote/02-video-cigana-leitura-simbolica-preview.mp4`) foi rejeitada pelo dono por simplicidade. A r2, em `conteudo/2026-12-02-primeiro-lote/02-video-cigana-leitura-simbolica-preview-r2.mp4`, usa cortes curtos, close/médio com deriva, punch-in da carta e trilha Good Memories. Receita e legendas em `conteudo/2026-12-02-primeiro-lote/02-video-cigana-leitura-simbolica-receita-r2.md` e `.ass`. Resultado: 12 s, 1080×1920, H.264/AAC, 30 fps; grade de seis quadros e áudio EBU R128 verificados. Fontes visuais 720×1280 foram ampliadas com Lanczos. Origem da trilha: `C:\Projetos\REMOTION-video-automator\public\musica\good-memories.mp3`; a documentação local a chama de autoral, mas o MP3 não tem tags de licença/artista, então não há licença externa verificada. Uso autorizado pelo dono para esta prévia; não publicada nem agendada; aguarda revisão do dono.
 ## Problemas conhecidos e correções sem confirmação
 
 | Prioridade | Item | Situação e critério de fechamento |

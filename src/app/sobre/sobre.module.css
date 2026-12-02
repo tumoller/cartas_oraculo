@@ -1,0 +1,17 @@
+.page { overflow-x: hidden; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 20px 40px; }
+.header { padding: 20px 0 28px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--ed-display); font-size: 1.05rem; color: var(--ed-ink); text-decoration: none; }
+.brand span { color: var(--ed-gold); }
+.eyebrow { margin: 0 0 10px; font-size: .75rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ed-gold); }
+.h1 { margin: 0 0 28px; font-family: var(--ed-display); font-weight: 500; font-size: 2.3rem; line-height: 1.1; color: var(--ed-ink); }
+.block { padding: 22px 0; border-top: 1px solid var(--ed-line); }
+.block p, .contact p { margin: 0; font-size: 1.02rem; line-height: 1.7; color: var(--ed-ink-soft); }
+.block strong { color: var(--ed-ink); }
+.h2 { margin: 0 0 10px; font-family: var(--ed-display); font-weight: 500; font-size: 1.35rem; color: var(--ed-ink); }
+.contact { margin-top: 24px; padding: 28px 22px; border-radius: var(--ed-radius); background: #2a161d; }
+.contact p { color: #e3d1b8; margin-bottom: 18px; }
+.h2Light { margin: 0 0 10px; font-family: var(--ed-display); font-weight: 500; font-size: 1.4rem; color: #fbf1e1; }
+.whats { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border-radius: 999px; background: #1f8f4e; color: #fff; font-weight: 700; text-decoration: none; }
+.whats:hover { background: #23a35a; }
+@media (min-width: 900px) { .h1 { font-size: 3rem; } }

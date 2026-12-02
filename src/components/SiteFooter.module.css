@@ -1,0 +1,5 @@
+.footer { margin-top: 48px; padding: 28px 0 8px; border-top: 1px solid var(--ed-line); font-size: .82rem; line-height: 1.6; color: var(--ed-muted); }
+.footer p { margin: 0 0 6px; max-width: 640px; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 18px; }
+.links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--ed-ink); font-weight: 500; text-decoration: none; }
+.links a:hover { color: var(--ed-gold); text-decoration: underline; text-underline-offset: 4px; }

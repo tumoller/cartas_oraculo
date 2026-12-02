@@ -1,0 +1,11 @@
+name: keep-alive
+# Supabase grátis pausa após ~7 dias sem uso. Ping a cada 2 dias.
+on:
+  schedule:
+    - cron: "17 9 */2 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --retry 3 --retry-delay 20 https://cartas-oraculo.up.railway.app/api/health
